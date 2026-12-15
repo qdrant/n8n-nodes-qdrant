@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField, orderingField, waitField } from './Commons';
+import { jsonParam, collectionNameField, orderingField, waitField } from './Commons';
 
 export const createPayloadIndexOperation: INodePropertyOptions = {
 	name: 'Create Payload Index',
@@ -12,7 +12,7 @@ export const createPayloadIndexOperation: INodePropertyOptions = {
 			url: '=/collections/{{$parameter.collectionName}}/index',
 			body: {
 				field_name: '={{$parameter.fieldName}}',
-				field_schema: '={{JSON.parse($parameter.fieldSchema)}}',
+				field_schema: jsonParam('fieldSchema'),
 			},
 			qs: {
 				wait: '={{$parameter.wait}}',

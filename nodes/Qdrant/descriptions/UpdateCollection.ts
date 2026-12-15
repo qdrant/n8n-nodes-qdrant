@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField } from './Commons';
+import { jsonParam, collectionNameField } from './Commons';
 
 export const updateCollectionOperation: INodePropertyOptions = {
 	name: 'Update Collection',
@@ -11,13 +11,13 @@ export const updateCollectionOperation: INodePropertyOptions = {
 			method: 'PATCH',
 			url: '=/collections/{{$parameter.collectionName}}',
 			body: {
-				vectors: '={{JSON.parse($parameter.vectors)}}',
-				optimizers_config: '={{JSON.parse($parameter.optimizersConfig)}}',
-				params: '={{JSON.parse($parameter.params)}}',
-				hnsw_config: '={{JSON.parse($parameter.hnswConfig)}}',
-				quantization_config: '={{JSON.parse($parameter.quantizationConfig)}}',
-				sparse_vectors: '={{JSON.parse($parameter.sparseVectors)}}',
-				strict_mode_config: '={{JSON.parse($parameter.strictModeConfig)}}',
+				vectors: jsonParam('vectors'),
+				optimizers_config: jsonParam('optimizersConfig'),
+				params: jsonParam('params'),
+				hnsw_config: jsonParam('hnswConfig'),
+				quantization_config: jsonParam('quantizationConfig'),
+				sparse_vectors: jsonParam('sparseVectors'),
+				strict_mode_config: jsonParam('strictModeConfig'),
 			},
 		},
 	},

@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	filterField,
 	withPayloadField,
@@ -19,18 +20,18 @@ export const queryPointsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points/query',
 			body: {
-				prefetch: '={{JSON.parse($parameter.prefetch)}}',
-				query: '={{JSON.parse($parameter.query)}}',
+				prefetch: jsonParam('prefetch'),
+				query: jsonParam('query'),
 				using: '={{$parameter.using}}',
-				filter: '={{JSON.parse($parameter.filter)}}',
-				params: '={{JSON.parse($parameter.params)}}',
+				filter: jsonParam('filter'),
+				params: jsonParam('params'),
 				score_threshold: '={{$parameter.scoreThreshold}}',
 				limit: '={{$parameter.limit}}',
 				offset: '={{$parameter.offset}}',
 				with_vector: '={{$parameter.withVector}}',
 				with_payload: '={{$parameter.withPayload}}',
-				lookup_from: '={{JSON.parse($parameter.lookupFrom)}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				lookup_from: jsonParam('lookupFrom'),
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',
@@ -60,7 +61,7 @@ export const queryPointsFields: INodeProperties[] = [
 		displayName: 'Score Threshold',
 		name: 'scoreThreshold',
 		description: 'Return points with scores better than this threshold',
-		default: 0,
+		default: null,
 		type: 'number',
 		displayOptions: {
 			show: {

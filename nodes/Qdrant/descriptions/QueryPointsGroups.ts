@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	consistencyField,
 	filterField,
@@ -20,19 +21,19 @@ export const queryPointsGroupsOperation: INodePropertyOptions = {
 			url: '=/collections/{{$parameter.collectionName}}/points/query/groups',
 			body: {
 				group_by: '={{$parameter.groupBy}}',
-				query: '={{JSON.parse($parameter.query)}}',
+				query: jsonParam('query'),
 				using: '={{$parameter.using}}',
-				filter: '={{JSON.parse($parameter.filter)}}',
-				params: '={{JSON.parse($parameter.params)}}',
+				filter: jsonParam('filter'),
+				params: jsonParam('params'),
 				score_threshold: '={{$parameter.scoreThreshold}}',
 				with_vector: '={{$parameter.withVector}}',
 				with_payload: '={{$parameter.withPayload}}',
-				lookup_from: '={{JSON.parse($parameter.lookupFrom)}}',
+				lookup_from: jsonParam('lookupFrom'),
 				group_size: '={{$parameter.groupSize}}',
 				limit: '={{$parameter.limit}}',
-				with_lookup: '={{JSON.parse($parameter.withLookup)}}',
-				prefetch: '={{JSON.parse($parameter.prefetch)}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				with_lookup: jsonParam('withLookup'),
+				prefetch: jsonParam('prefetch'),
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',
