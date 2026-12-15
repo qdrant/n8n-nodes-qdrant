@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	filterField,
 	shardKeyField,
@@ -18,10 +19,10 @@ export const payloadFacetsOperation: INodePropertyOptions = {
 			url: '=/collections/{{$parameter.collectionName}}/facet',
 			body: {
 				key: '={{$parameter.key}}',
-				filter: '={{JSON.parse($parameter.filter)}}',
+				filter: jsonParam('filter'),
 				limit: '={{$parameter.limit}}',
 				exact: '={{$parameter.exact}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',

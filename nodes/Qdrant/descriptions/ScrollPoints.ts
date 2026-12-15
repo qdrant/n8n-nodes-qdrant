@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	filterField,
 	withPayloadField,
@@ -20,13 +21,13 @@ export const scrollPointsOperation: INodePropertyOptions = {
 			url: '=/collections/{{$parameter.collectionName}}/points/scroll',
 			body: {
 				offset:
-					'={{isNaN(Number($parameter.offset)) ?  $parameter.offset : Number($parameter.offset)}}',
+					'={{String($parameter.offset ?? "").trim() === "" ? null : isNaN(Number($parameter.offset)) ? $parameter.offset : Number($parameter.offset)}}',
 				limit: '={{$parameter.limit}}',
-				filter: '={{JSON.parse($parameter.filter)}}',
+				filter: jsonParam('filter'),
 				with_payload: '={{$parameter.withPayload}}',
 				with_vector: '={{$parameter.withVector}}',
-				order_by: '={{JSON.parse($parameter.orderBy)}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				order_by: jsonParam('orderBy'),
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',

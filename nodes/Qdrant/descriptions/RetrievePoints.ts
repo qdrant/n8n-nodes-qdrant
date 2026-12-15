@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	withPayloadField,
 	withVectorField,
@@ -19,10 +20,10 @@ export const retrievePointsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points',
 			body: {
-				ids: '={{JSON.parse($parameter.points)}}',
+				ids: jsonParam('points'),
 				with_payload: '={{$parameter.withPayload}}',
 				with_vector: '={{$parameter.withVector}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',
@@ -34,7 +35,8 @@ export const retrievePointsOperation: INodePropertyOptions = {
 
 export const retrievePointsFields: INodeProperties[] = [
 	collectionNameField('retrievePoints'),
-	pointIdsField('retrievePoints'),
+	// IDs are required by this endpoint, so an empty list (not null) is the safe default
+	pointIdsField('retrievePoints', '[]'),
 	withPayloadField('retrievePoints'),
 	withVectorField('retrievePoints'),
 	shardKeyField('retrievePoints'),

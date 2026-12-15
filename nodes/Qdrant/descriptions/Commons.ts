@@ -1,4 +1,114 @@
-import { INodeProperties } from 'n8n-workflow';
+import {
+	IExecuteSingleFunctions,
+	IHttpRequestOptions,
+	IN8nHttpFullResponse,
+	INodeExecutionData,
+	INodeProperties,
+	INodePropertyOptions,
+	JsonObject,
+	NodeApiError,
+	NodeOperationError,
+} from 'n8n-workflow';
+
+/**
+ * Routing expression for a JSON parameter. A JSON string typed in the field is parsed;
+ * a value an expression already resolved to an object, array or number (for example
+ * `{{ $json.embedding }}`) is sent as it is.
+ */
+export const jsonParam = (name: string): string =>
+	`={{typeof $parameter.${name} === 'string' ? JSON.parse($parameter.${name}) : $parameter.${name}}}`;
+
+/**
+ * The reason Qdrant gives for a failed request. Qdrant answers most errors with
+ * `{"status": {"error": "..."}}` and authentication errors with plain text.
+ */
+export const qdrantErrorReason = (body: unknown, statusCode: number): string => {
+	let parsed = body;
+	if (typeof body === 'string') {
+		try {
+			parsed = JSON.parse(body);
+		} catch {
+			return body.trim() || `Qdrant responded with HTTP ${statusCode}`;
+		}
+	}
+	const status = (parsed as { status?: unknown } | null)?.status;
+	if (status && typeof status === 'object' && 'error' in status) {
+		return String((status as { error: unknown }).error);
+	}
+	return `Qdrant responded with HTTP ${statusCode}`;
+};
+
+/**
+ * Adds the per-operation request handling to an operation:
+ * - a preSend hook that checks every JSON field of the operation. Without it, n8n drops a
+ *   field whose JSON fails to parse and sends the request anyway.
+ * - a postReceive hook that fails with Qdrant's own reason for an error response, which
+ *   n8n would otherwise replace with a generic message such as "Bad request".
+ */
+export const withRequestHandling = (
+	operation: INodePropertyOptions,
+	fields: INodeProperties[],
+): INodePropertyOptions => {
+	const jsonFields = fields.filter((field) => field.type === 'json');
+
+	async function validateJsonFields(
+		this: IExecuteSingleFunctions,
+		requestOptions: IHttpRequestOptions,
+	): Promise<IHttpRequestOptions> {
+		for (const field of jsonFields) {
+			const value = this.getNodeParameter(field.name, null);
+			if (typeof value !== 'string') continue;
+			try {
+				JSON.parse(value);
+			} catch (error) {
+				throw new NodeOperationError(this.getNode(), `'${field.displayName}' is not valid JSON`, {
+					description: (error as Error).message,
+					itemIndex: this.getItemIndex(),
+				});
+			}
+		}
+		return requestOptions;
+	}
+
+	async function throwOnQdrantError(
+		this: IExecuteSingleFunctions,
+		items: INodeExecutionData[],
+		response: IN8nHttpFullResponse,
+	): Promise<INodeExecutionData[]> {
+		const { statusCode, body } = response;
+		if (statusCode < 400) return items;
+		const reason = qdrantErrorReason(body, statusCode);
+		throw new NodeApiError(
+			this.getNode(),
+			(body && typeof body === 'object' ? body : { message: reason }) as JsonObject,
+			{
+				message: reason,
+				description: `Qdrant responded with HTTP ${statusCode}`,
+				httpCode: String(statusCode),
+				itemIndex: this.getItemIndex(),
+			},
+		);
+	}
+
+	return {
+		...operation,
+		routing: {
+			...operation.routing,
+			request: { ...operation.routing?.request, ignoreHttpStatusErrors: true },
+			send: {
+				...operation.routing?.send,
+				preSend: [
+					...(operation.routing?.send?.preSend ?? []),
+					...(jsonFields.length ? [validateJsonFields] : []),
+				],
+			},
+			output: {
+				...operation.routing?.output,
+				postReceive: [...(operation.routing?.output?.postReceive ?? []), throwOnQdrantError],
+			},
+		},
+	};
+};
 
 export const collectionNameField = (showOperation: string): INodeProperties => {
 	return {
@@ -76,12 +186,12 @@ export const filterField = (showOperation: string): INodeProperties => {
 	};
 };
 
-export const pointIdsField = (showOperation: string): INodeProperties => {
+export const pointIdsField = (showOperation: string, defaultValue = 'null'): INodeProperties => {
 	return {
 		displayName: 'Point IDs',
 		name: 'points',
 		description: 'List of point IDs to select',
-		default: '[]',
+		default: defaultValue,
 		type: 'json',
 		displayOptions: {
 			show: {

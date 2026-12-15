@@ -63,12 +63,6 @@ To use this node, you need to set up Qdrant credentials:
 - URL: The REST URL of your Qdrant instance
 - API Key (optional): Your Qdrant API key if authentication is enabled
 
-## Compatibility
-
-This node is compatible with:
-
-- Qdrant version 1.14.0 and above
-
 ## Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-qdrant",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Official n8n node to interface with Qdrant - https://qdrant.tech",
   "keywords": [
     "n8n-community-node-package"
@@ -25,7 +25,8 @@
     "prepublishOnly": "npm run build && npm run lint -c .eslintrc.prepublish.js nodes credentials package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/tsconfig.tsbuildinfo"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
