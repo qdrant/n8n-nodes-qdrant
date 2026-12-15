@@ -44,6 +44,8 @@ export class QdrantApi implements ICredentialType {
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: '={{$credentials.url}}',
+			// `/` is served without authentication, so test an endpoint that checks the key
+			url: '/collections',
 			method: 'GET',
 		},
 	};

@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField, consistencyField, timeoutField } from './Commons';
+import { jsonParam, collectionNameField, consistencyField, timeoutField } from './Commons';
 
 export const queryBatchPointsOperation: INodePropertyOptions = {
 	name: 'Query Batch Points',
@@ -11,7 +11,7 @@ export const queryBatchPointsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points/query/batch',
 			body: {
-				searches: '={{JSON.parse($parameter.searches)}}',
+				searches: jsonParam('searches'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',

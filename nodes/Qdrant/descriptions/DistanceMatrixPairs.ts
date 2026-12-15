@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	filterField,
 	shardKeyField,
@@ -18,11 +19,11 @@ export const matrixPairsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points/search/matrix/pairs',
 			body: {
-				filter: '={{JSON.parse($parameter.filter)}}',
+				filter: jsonParam('filter'),
 				sample: '={{$parameter.sample}}',
 				limit: '={{$parameter.limit}}',
 				using: '={{$parameter.using}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				consistency: '={{$parameter.consistency}}',

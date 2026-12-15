@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField, orderingField, waitField } from './Commons';
+import { jsonParam, collectionNameField, orderingField, waitField } from './Commons';
 
 export const batchUpdatePointsOperation: INodePropertyOptions = {
 	name: 'Batch Update Points',
@@ -11,7 +11,7 @@ export const batchUpdatePointsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points/batch',
 			body: {
-				operations: '={{JSON.parse($parameter.operations)}}',
+				operations: jsonParam('operations'),
 			},
 			qs: {
 				wait: '={{$parameter.wait}}',
