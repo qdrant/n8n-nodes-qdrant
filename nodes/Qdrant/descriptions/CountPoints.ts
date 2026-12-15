@@ -1,5 +1,11 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField, filterField, shardKeyField, timeoutField } from './Commons';
+import {
+	jsonParam,
+	collectionNameField,
+	filterField,
+	shardKeyField,
+	timeoutField,
+} from './Commons';
 
 export const countPointsOperation: INodePropertyOptions = {
 	name: 'Count Points',
@@ -11,9 +17,9 @@ export const countPointsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points/count',
 			body: {
-				filter: '={{JSON.parse($parameter.filter)}}',
+				filter: jsonParam('filter'),
 				exact: '={{$parameter.exact}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				timeout: '={{$parameter.timeout}}',

@@ -1,4 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
+import { jsonParam } from './Commons';
 
 export const createCollectionOperation: INodePropertyOptions = {
 	name: 'Create Collection',
@@ -10,19 +11,19 @@ export const createCollectionOperation: INodePropertyOptions = {
 			method: 'PUT',
 			url: '=/collections/{{$parameter.collectionName}}',
 			body: {
-				vectors: '={{JSON.parse($parameter.vectors)}}',
+				vectors: jsonParam('vectors'),
 				shard_number: '={{$parameter.shardNumber}}',
 				sharding_method: '={{$parameter.shardingMethod}}',
 				replication_factor: '={{$parameter.replicationFactor}}',
 				write_consistency_factor: '={{$parameter.writeConsistencyFactor}}',
 				on_disk_payload: '={{$parameter.onDiskPayload}}',
-				hnsw_config: '={{JSON.parse($parameter.hnswConfig)}}',
-				wal_config: '={{JSON.parse($parameter.walConfig)}}',
-				optimizers_config: '={{JSON.parse($parameter.optimizersConfig)}}',
-				init_from: '={{JSON.parse($parameter.initFrom)}}',
-				quantization_config: '={{JSON.parse($parameter.quantizationConfig)}}',
-				sparse_vectors: '={{JSON.parse($parameter.sparseVectors)}}',
-				strict_mode_config: '={{JSON.parse($parameter.strictModeConfig)}}',
+				hnsw_config: jsonParam('hnswConfig'),
+				wal_config: jsonParam('walConfig'),
+				optimizers_config: jsonParam('optimizersConfig'),
+				init_from: jsonParam('initFrom'),
+				quantization_config: jsonParam('quantizationConfig'),
+				sparse_vectors: jsonParam('sparseVectors'),
+				strict_mode_config: jsonParam('strictModeConfig'),
 			},
 		},
 	},

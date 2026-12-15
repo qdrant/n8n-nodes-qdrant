@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField, orderingField, shardKeyField, waitField } from './Commons';
+import { jsonParam, collectionNameField, orderingField, shardKeyField, waitField } from './Commons';
 
 export const updateVectorsOperation: INodePropertyOptions = {
 	name: 'Update Vectors',
@@ -11,8 +11,8 @@ export const updateVectorsOperation: INodePropertyOptions = {
 			method: 'PUT',
 			url: '=/collections/{{$parameter.collectionName}}/points/vectors',
 			body: {
-				points: '={{JSON.parse($parameter.points)}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				points: jsonParam('points'),
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				wait: '={{$parameter.wait}}',

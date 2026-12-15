@@ -1,5 +1,6 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import {
+	jsonParam,
 	collectionNameField,
 	filterField,
 	orderingField,
@@ -18,10 +19,10 @@ export const deleteVectorsOperation: INodePropertyOptions = {
 			method: 'POST',
 			url: '=/collections/{{$parameter.collectionName}}/points/vectors/delete',
 			body: {
-				points: '={{JSON.parse($parameter.points)}}',
-				filter: '={{JSON.parse($parameter.filter)}}',
-				vector: '={{JSON.parse($parameter.vector)}}',
-				shard_key: '={{JSON.parse($parameter.shardKey)}}',
+				points: jsonParam('points'),
+				filter: jsonParam('filter'),
+				vector: jsonParam('vector'),
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				wait: '={{$parameter.wait}}',

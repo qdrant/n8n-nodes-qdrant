@@ -1,5 +1,5 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
-import { collectionNameField, orderingField, waitField } from './Commons';
+import { jsonParam, collectionNameField, orderingField, shardKeyField, waitField } from './Commons';
 
 export const upsertPointsOperation: INodePropertyOptions = {
 	name: 'Upsert Points',
@@ -11,7 +11,8 @@ export const upsertPointsOperation: INodePropertyOptions = {
 			method: 'PUT',
 			url: '=/collections/{{$parameter.collectionName}}/points',
 			body: {
-				points: '={{JSON.parse($parameter.points)}}',
+				points: jsonParam('points'),
+				shard_key: jsonParam('shardKey'),
 			},
 			qs: {
 				wait: '={{$parameter.wait}}',
@@ -38,6 +39,7 @@ export const upsertPointsFields: INodeProperties[] = [
 			},
 		},
 	},
+	shardKeyField('upsertPoints'),
 	waitField('upsertPoints'),
 	orderingField('upsertPoints'),
 ];
